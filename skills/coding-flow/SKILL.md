@@ -191,10 +191,12 @@ the current behavior.
 
 ## Statistics (all levels)
 
-Every run of a stage is one "pass". Record each pass right after it returns:
+Every run of a stage is one "pass". Capture the UTC start before the flow and before each stage, then record each
+pass right after it returns. In Codex, use the [Codex statistics adapter](adapters/codex/README.md) and record the
+main thread at the end. In Claude Code, use the [Claude Code adapter](adapters/claude-code/README.md).
 
-- **With an adapter** ([adapters/](adapters/)`<agent>/`): its statistics script reads the agent's own transcripts and reports real
-  numbers (time, requests, tokens, tool calls, model). Use it as its README says.
+- **With an adapter** ([adapters/](adapters/)`<agent>/`): its statistics script reads the agent's own transcripts. Use it as
+  its README says. Report measured fields and format large values with lowercase `k` and `m` in the Codex report.
 - **Without one:** append a row to the ledger table in `docs/tasks/<id>/progress.md` (or the task's comment when there is
   no design directory): stage, pass number, reason, start and end time (`date -u +%FT%TZ`), the model that ran. Do not
   estimate tokens or cost; leave out what the agent does not report.
