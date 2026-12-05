@@ -22,7 +22,7 @@ Architect states requirements as Given/When/Then. Implementer's own verification
 
 Create a todo per step.
 
-**Model selection:** run this skill, and any subagent it dispatches, on the **standard** model tier. The checklist comes from the design and the evidence comes from running things, so this is disciplined execution rather than open-ended reasoning. Name the model explicitly when dispatching, if your agent lets you choose one.
+**Model selection:** run this skill on the **standard** tier for acceptance and on the **strong** tier for an independent coding-flow risk review. The checklist comes from the design and the evidence comes from running things, so this is disciplined execution rather than open-ended reasoning. Name the model explicitly when dispatching, if your agent lets you choose one.
 
 What makes the verdict trustworthy is method, not model size: prefer running the real thing over reading code, name the specific test that covers each criterion instead of accepting "the suite passed", and say plainly when you could only inspect. Follow the process in step 3 strictly and the verdict holds up; skip it and no model saves you.
 
@@ -34,11 +34,31 @@ If not given, ask for both:
 
 ### 2. Re-derive the checklist from the design — not from progress.md
 
-Read the design file's Requirements & acceptance criteria block directly. Build a checklist of every `Rn` and every Given/When/Then line under it. Do not trust a prior summary (implementer's `progress.md`, a PR description) for whether a requirement is met — those describe intent, not the artifact sitting in the branch. Note every task's `Satisfies:` line too, so you can flag it if a requirement has tasks claiming to satisfy it but the code doesn't actually touch the behavior described.
+For acceptance, read the design file's Requirements & acceptance criteria block directly. Build a checklist of every `Rn` and every Given/When/Then line under it. Do not trust a prior summary (implementer's `progress.md`, a PR description) for whether a requirement is met — those describe intent, not the artifact sitting in the branch. Note every task's `Satisfies:` line too, so you can flag it if a requirement has tasks claiming to satisfy it but the code doesn't actually touch the behavior described.
 
-### 3. Exercise each acceptance criterion
+### Retest after a fix
 
-For each Given/When/Then, try to verify it against the real code, in order of strength — prefer the strongest method the environment allows:
+When a coding-flow brief includes a prior tester report, copy the checklist from the current design and record the
+current clean commit. For each criterion compare the current tree to its original evidence commit with
+`git diff <evidence-commit> HEAD`. Check the actual behavior, tests, shared dependencies, config, fixtures and environment
+the criterion relies on. Include untracked or local inputs in the assessment; commit the tested code before recording
+evidence. Nothing can be carried forward from a FAIL, PARTIAL, missing or ambiguous result.
+
+Carry forward a tester's PASS only when the criterion and every relevant input are unchanged. Keep the original evidence
+commit and mark it as carried forward. Rerun all other criteria. If the evidence commit is unavailable or a shared input
+change leaves the affected criteria unclear, rerun the full acceptance pass. Before finalizing, check that any fixes
+made during this pass have not invalidated earlier verdicts. A report at the new head covers every criterion, with its
+actual tested commit on each row.
+
+### Independent risk review
+
+When the coding-flow brief requests a risk review, derive scenarios from the design and diff for the named risks,
+including relevant dependencies and adjacent failure cases. Use the verification methods below for that scope. Return
+evidence and coverage for the risk review only. The main session records it separately from the acceptance checklist.
+
+### 3. Exercise the checklist
+
+For each acceptance criterion or scenario in the independent risk review, verify it against the real code in order of strength — prefer the strongest method the environment allows:
 
 1. **Run it for real** where practical — start the app/service, issue the command, call the endpoint, send the bot message — and observe the actual outcome. This is the strongest evidence; prefer it whenever the criterion describes something runnable.
 2. **Run the automated tests that cover it**, when running it for real isn't practical here (e.g. needs credentials or infrastructure this environment doesn't have). Identify *which* test(s) exercise this specific criterion — don't accept "the suite passed" as evidence for a criterion unless you've confirmed a test actually asserts that criterion's stated outcome, not just that the code ran without crashing.
@@ -58,7 +78,11 @@ Report these as QA findings, separate from the requirement checklist — each wi
 
 ### 5. Write the report
 
-Write `docs/tasks/<NNNN-slug>/test-report.md` (create or overwrite — it reflects the latest check, not a running history):
+For a risk review, return the checked SHA, scenarios, coverage, verdict and evidence without editing the acceptance
+report. The main session records the results under `## Independent risk review`.
+
+For acceptance, write `docs/tasks/<NNNN-slug>/test-report.md`. Keep any existing risk-review evidence for the main session
+to revalidate against the final tree.
 
 ```markdown
 # Test report: [unit name]
@@ -71,9 +95,11 @@ Write `docs/tasks/<NNNN-slug>/test-report.md` (create or overwrite — it reflec
 ## Requirement checklist
 
 **R1 — [short name]:** PASS
+- Evidence commit: `<sha>` · [ran this pass / carried forward]
 - Given ..., when ..., then ... — verified by running `...`, output: `...`
 
 **R2 — [short name]:** FAIL
+- Evidence commit: `<sha>`
 - Given ..., when ..., then ... — expected ..., actual: [what really happened]
 
 ## QA findings beyond the stated criteria
@@ -83,7 +109,7 @@ Write `docs/tasks/<NNNN-slug>/test-report.md` (create or overwrite — it reflec
 [Brief note on what was run for real vs. tested vs. inspected only, so the reader knows how much confidence to place in this report.]
 ```
 
-Commit it on the branch being verified (or as a standalone commit if invoked standalone against an already-merged unit).
+Commit the acceptance report on the branch being verified (or as a standalone commit if invoked standalone against an already-merged unit).
 
 ### 6. Report the verdict
 
@@ -93,7 +119,8 @@ If invoked standalone: tell the user the verdict directly in the chat response, 
 
 ## Context hygiene: a context compaction (`/compact` or your agent's equivalent)
 
-Exercising criteria produces bulky output — test runs, server logs, HTTP responses, code you had to read to trace a path. On a unit with many requirements this accumulates, and running out of context mid-verification means re-running work you already did.
+For acceptance, write checklist results incrementally. Keep independent risk-review notes separate until returning
+them. Exercising criteria produces bulky output — test runs, server logs, HTTP responses, code you had to read to trace a path. On a unit with many requirements this accumulates, and running out of context mid-verification means re-running work you already did.
 
 **Keep context small by default:**
 - Capture the **evidence**, not the transcript. A criterion needs a command, a verdict, and the one line that proves it — not the full output of a suite run. Pipe verbose commands through `tail`/`grep` rather than reading them whole.
@@ -113,7 +140,7 @@ Compaction is something the **user** triggers — you cannot invoke it yourself.
 ## Red flags
 
 **Never:**
-- Mark a criterion PASS from a prior summary (`progress.md`, PR description) without re-checking it against the actual code on the branch.
+- Mark a criterion PASS using a summary, or carry forward an earlier PASS without checking its evidence and inputs.
 - Accept "tests pass" as satisfying a criterion without identifying which test covers it and confirming that test actually asserts the criterion's stated outcome.
 - Skip a criterion that's inconvenient to run for real without at least falling back to step 3's weaker methods and saying so in the report.
 - Silently pass a unit with any FAIL requirement when invoked from `implementer` — that blocks completion.
@@ -122,5 +149,5 @@ Compaction is something the **user** triggers — you cannot invoke it yourself.
 - Re-derive the checklist from the design file itself, not from anyone's summary of it.
 - Prefer running the real thing over reading code; say explicitly when you couldn't and had to fall back to a weaker method.
 - Separate the requirement checklist (from architect) from QA findings you noticed beyond it.
-- Write/update `test-report.md` even on a clean PASS — it's the evidence trail, not just a failure log.
-- Append verdicts to the report as they're decided, and tell the user when a context compaction (`/compact` or your agent's equivalent) is safe.
+- For acceptance, write or update `test-report.md` even on a clean PASS — it's the evidence trail, not just a failure log.
+- Record verdicts as they're decided, and tell the user when a context compaction (`/compact` or your agent's equivalent) is safe.

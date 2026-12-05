@@ -145,7 +145,8 @@ Rules for the hand-offs:
   Tell every stage to push the task branch after each commit and never to open a PR.
 - **Implementer:** implements and commits on the task branch and pushes after each finished task (no PR). When
   `docs/testing.md` lists targeted end-to-end checks for the changed paths, it runs them (stage 4 runs them once more
-  after merging the fresh main branch; the tester does not repeat them). Its own review and tester steps are replaced by
+  after merging the fresh main branch when the implementer's e2e evidence cannot be reused; the tester does not repeat
+  those suites). Pass the e2e evidence to stage 4. Its own review and tester steps are replaced by
   stages 3 to 5, so it must not run them.
 - **Implementer and feature docs:** it updates the feature docs from the brief per "Feature docs" or says why no change
   is needed.
@@ -154,8 +155,7 @@ Rules for the hand-offs:
   code and fixes them like any other finding.
 - **CI checks:** stage 4 is the gate. It merges the fresh main branch into the task branch, picks the checks by the
   changed paths from `docs/testing.md`, runs them and waits until they finish. Merge conflicts or a red check go back to
-  stage 2 (the implementer fixes, then stage 4 runs again; reviewer first when the fix is big). Only a full PASS starts
-  the tester. Any code change after this stage sends the branch through stage 4 again; a docs-only change such as the
+  stage 2 (the implementer fixes, then stage 4 runs again; reviewer first when the fix is big). Start the tester only after every selected check has a PASS for the resulting tree. Any code change after this stage sends the branch through stage 4 again; a docs-only change such as the
   tester's `test-report.md` does not. When the config says CI tests pull requests, stage 4 may also wait for the remote
   CI after the PR is opened, but the local run still gates the PR.
 - **Tester:** the design's Given/When/Then are the checklist. Besides tests it runs the real thing: API calls with
@@ -164,11 +164,19 @@ Rules for the hand-offs:
   or 3 for a fix, then stage 4 and the tester run again.
 - **Small tester fixes:** the tester can fix an obvious defect within the bounds in [its role](roles/tester.md), run
   the regression test, recheck the affected criteria and push. The main session runs one review of those commits.
-  A confirmed finding goes back to stage 2. Otherwise, run stage 4 on the pushed head and keep the tester verdict
-  when stage 4 passes.
-- **Risky tasks get a second tester.** A task is risky when it touches permissions or roles, a migration or the data
-  model, money, or deletes data. After the first tester (standard tier) run the same brief once more on the strong tier
-  and merge both reports: different models find different defects.
+  A confirmed finding goes back to stage 2. Otherwise, run stage 4 on the pushed head. Apply the retest rules
+  below to carry forward evidence only where it still applies to the resulting head, including merges.
+- **Acceptance retest after a returned defect:** after the fix and stage 4 PASS, brief the tester with the previous
+  `test-report.md`, its revision, the current head and fix commits. Use the tester skill to rerun failed, partial and
+  impacted criteria. If a shared change, new base, or insufficient evidence prevents a reliable impact assessment,
+  rerun the full acceptance pass.
+- **Risk review for risky tasks:** after the acceptance tester, start an independent second tester on the strong tier.
+  Brief it with the design, head SHA, applicable risk areas (permissions or roles, migration or data model, money,
+  deletes), and changed paths. The second tester uses the risk-review mode of its role. Record its verdict and evidence
+  separately in `test-report.md`. A missing, failed or incomplete risk review is blocking before the PR.
+  For the final head, derive the applicable risks from the current diff. Carry forward a risk-review PASS with its original
+  evidence SHA only when the reviewed scope still covers all applicable risks and its inputs are unchanged. Rerun the
+  independent risk review after a failed or incomplete pass, a new risk, an affected input, or uncertain impact.
 - **History:** everything under `docs/tasks/` (design, `progress.md`, `test-report.md`) is committed on the branch and
   goes into the PR, so later runs can see what was done before.
 - **Statistics:** after each stage returns, record the pass (see "Statistics").
@@ -213,8 +221,9 @@ is "first pass".
 
 ## 3. Finish
 
-1. Check that the feature docs are updated or that no update is needed. Check that stage 4 and stage 5 ended in PASS on
-   the current head (no code change after them; a docs-only commit such as `test-report.md` is not a code change). Light
+1. Check that the feature docs are updated or that no update is needed. Check that stage 4, acceptance and
+   any required independent risk review have a PASS covering the final code. Carry forward earlier evidence only
+   under the hand-off rules. Report commits do not change the code reviewed. Light
    level: the local pre-push checks and the code-review pass take their place, and the checks are green on the current
    head (rerun them if the review changed code). Make sure the branch is pushed and open the PR from the task branch; its
    title starts with the task key (`<KEY>: <what changed>`). Follow the config's attribution rule in commits and the PR.

@@ -13,7 +13,13 @@ already pushed after the earlier stages and has no PR.
    conflicting files; the implementer resolves them.
 3. List the changed files: `git diff --name-only origin/<main>...HEAD`. Pick the checks from the table "Local pre-push
    checks" in `docs/testing.md` by those paths. Read it now; do not rely on memory, the table may have changed.
-4. Run each selected check in one blocking call with a timeout covering the limit in `docs/testing.md`. Use its exit
+4. After merging, reuse a targeted end-to-end PASS from this task only when the implementer's evidence shows
+   the same input tree, exact command, selected tests and selection base, with a clean checkout and equivalent
+   environment. Confirm runner/worktree, dependencies, runtime/browser versions and relevant settings, including
+   ignored local config and fixtures that affect the check. If untracked source, tests or config could affect the
+   run or selection, report the files as a blocker until the tested inputs are committed. If evidence is missing, flaky, or any match is uncertain, run the check.
+   Report a reused PASS with its original commit and command.
+   Run each check that needs execution in one blocking call with a timeout covering the limit in `docs/testing.md`. Use its exit
    status and final output as evidence. If the runner cannot wait that long, report the check as unverified. A shared
    resource that is busy (a test database container, a port) may belong to another session: wait for it, at most the
    time `docs/testing.md` names (30 minutes when it names none), then return it as a blocker with its age; the user

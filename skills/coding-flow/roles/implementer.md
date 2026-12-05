@@ -12,6 +12,11 @@ do not wait for any merge between stories. Everything else in the skill stays.
 
 - Run targeted tests for what you changed, not the whole end-to-end suite. When `docs/testing.md` lists targeted
   end-to-end checks for the paths you changed, finish with them.
+- Run the final targeted end-to-end check on the committed, clean task head. Return its e2e evidence: tested
+  commit, input tree (`git rev-parse HEAD^{tree}`), working directory and exact command, selection base, selected
+  cases, environment (runner/worktree, installed dependencies, runtime/browser versions and relevant settings),
+  exit status and a concise result. Record the resolved selection base and any selection overrides for checks driven by a diff.
+  Report relevant settings without exposing credentials. Evidence from a dirty checkout cannot be reused.
 - If the work has UI, compare every screen with the mockup from the brief while you build. On a difference between
   mockup and code or API, stop and return it with both options; the user decides. If the API cannot do what the mockup
   shows, say so and propose the mockup change; do not bend the API.
