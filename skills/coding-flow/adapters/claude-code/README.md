@@ -42,3 +42,16 @@ matter to match `docs/flow-config.md`.
 
 Recording the same stage and pass twice is refused. A replaced container loses its transcripts and ledger; the report
 warns when passes come from more than one session.
+
+## Auto-fix on the PR
+
+In the Claude desktop app (Code tab), right after section 3 opens the PR:
+
+1. `mcp__ccd_pr__get_status`; if it does not report the PR, `mcp__ccd_pr__bind_pr` with the PR url.
+2. `mcp__ccd_pr__set_monitor` with the PR url, `auto_fix: true`, `address_comments: true`. The app then wakes the
+   session on CI failures, merge conflicts and review comments; the session fixes, verifies, commits and pushes.
+3. If it is refused because the PR's repository is not one of the session's folders (the PR was opened from a worktree
+   outside them), add that worktree with `mcp__ccd_directory__request_directory` and retry.
+
+Never turn on auto-merge. Do not poll CI yourself while Auto-fix is on. The app has no global default for Auto-fix, so
+this is done for every PR. Outside the desktop app (CLI, cloud) there are no `ccd_pr` tools: skip it.

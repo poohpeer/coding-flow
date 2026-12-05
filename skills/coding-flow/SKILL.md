@@ -212,9 +212,12 @@ answers). A reviewer fixing a finding itself is not a new pass. The reason of th
    level: the local pre-push checks and the code-review pass take their place, and the checks are green on the current
    head (rerun them if the review changed code). Make sure the branch is pushed and open the PR from the task branch; its
    title starts with the task key (`<KEY>: <what changed>`). Follow the config's attribution rule in commits and the PR.
-2. Add the PR link to the task and move it to In Review.
-3. Report to the user, briefly: what was done, the feature docs (updated, or no change needed and why), review findings
+2. If the agent host can watch the PR and fix what breaks (CI failures, merge conflicts, review comments), turn that on
+   right after the PR opens, without asking; never turn on auto-merge. Claude Code: see the adapter's README, "Auto-fix
+   on the PR".
+3. Add the PR link to the task and move it to In Review.
+4. Report to the user, briefly: what was done, the feature docs (updated, or no change needed and why), review findings
    (fixed and skipped), what the checks and the tester covered and what they did not, what was not verified.
-4. **The last thing in the report is the statistics table** (the adapter's report, or the ledger rows): per stage the
+5. **The last thing in the report is the statistics table** (the adapter's report, or the ledger rows): per stage the
    passes, wall time, and whatever the agent reports (requests, tokens, tool calls, model); one line per repeated pass
    with its reason. A stage that did not run is not listed.
