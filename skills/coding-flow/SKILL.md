@@ -118,7 +118,7 @@ Skip this section when the task has no UI (UI always means the full level).
 
 Light level: skip this section. Standard level: skip the stages the table does not list. Otherwise run the stages one
 after another, each as its own sub-agent briefed with its role file (see "Agent capabilities" when the agent has no
-sub-agents). A sub-agent usually cannot start other sub-agents, so this skill, in the main session, starts each next
+sub-agents), except for stage 4 when the project config provides a deterministic runner. A sub-agent usually cannot start other sub-agents, so this skill, in the main session, starts each next
 stage when the previous one returns. Do not skip a stage the level lists and do not run two at once.
 
 **The task branch is pushed after every stage, and no PR exists until the end.** Stages 1 to 5 work on one task branch,
@@ -143,17 +143,22 @@ Rules for the hand-offs:
 - **Give every stage a complete brief:** the role file, the task key, the design file path, the task branch, the mockup
   link when there is UI, the feature docs that apply (from `docs/INDEX.md`, see "Feature docs") and the reply language.
   Tell every stage to push the task branch after each commit and never to open a PR.
-- **Implementer:** implements and commits on the task branch and pushes after each finished task (no PR). When
-  `docs/testing.md` lists targeted end-to-end checks for the changed paths, it runs them (stage 4 runs them once more
-  after merging the fresh main branch when the implementer's e2e evidence cannot be reused; the tester does not repeat
-  those suites). Pass the e2e evidence to stage 4. Its own review and tester steps are replaced by
-  stages 3 to 5, so it must not run them.
+- **Implementer:** implements, runs targeted development checks, commits and pushes on the task branch. When
+  the project configures a CI runner, stage 4 owns the final e2e gate. Without a runner the implementer runs the
+  targeted e2e specified in `docs/testing.md`. If the exact check has already passed, send its e2e evidence to
+  stage 4 to validate after merging main. Stages 3 to 5 replace the standalone implementation review and QA steps.
 - **Implementer and feature docs:** it updates the feature docs from the brief per "Feature docs" or says why no change
   is needed.
 - **Reviewer:** reviews the local diff against the main branch, fixes confirmed findings, commits and pushes the fixes,
   and returns the list with what was fixed and what was skipped. It also checks that the feature docs match the changed
   code and fixes them like any other finding.
-- **CI checks:** stage 4 is the gate. It merges the fresh main branch into the task branch, picks the checks by the
+- **CI checks:** stage 4 is the gate. When `docs/flow-config.md` names an automated CI runner, the main session
+  verifies a clean checkout, fetches and merges main, pushes the merge, and runs the configured command directly.
+  A completion event or one blocking call returns the final summary for the tested HEAD. Record the result and duration.
+  Exit 0 covers the checks on that tree. Exit 1 sends the failed command and excerpt to stage 2, 2 blocks on the inputs,
+  and 3 falls back to the CI agent with the full checklist and e2e evidence. Only reuse e2e if the configured runner
+  supports it and the CI role's matches are confirmed. If the project has no runner, use the CI role for stage 4.
+  The CI role merges the fresh main branch into the task branch, picks the checks by the
   changed paths from `docs/testing.md`, runs them and waits until they finish. Merge conflicts or a red check go back to
   stage 2 (the implementer fixes, then stage 4 runs again; reviewer first when the fix is big). Start the tester only after every selected check has a PASS for the resulting tree. Any code change after this stage sends the branch through stage 4 again; a docs-only change such as the
   tester's `test-report.md` does not. When the config says CI tests pull requests, stage 4 may also wait for the remote
@@ -204,7 +209,8 @@ the current behavior.
 
 ## Statistics (all levels)
 
-Every run of a stage is one "pass". Record each pass right after it returns:
+Every run of a stage is one "pass". Record each model-assisted pass right after it returns. For a direct CI script,
+record HEAD, result and runtime in the task progress. The main session's CLI calls count in its own row:
 
 - **With an adapter** ([adapters/](adapters/)`<agent>/`): its statistics script reads the agent's own transcripts and reports real
   numbers (time, requests, tokens, tool calls, model). Follow its README for recording stages and the main session.

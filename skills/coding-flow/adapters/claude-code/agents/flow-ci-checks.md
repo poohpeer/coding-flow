@@ -4,6 +4,8 @@ description: Stage 4 of coding-flow: merges the fresh main branch into the task 
 model: sonnet
 effort: medium
 disallowedTools: mcp__*
+experimental:
+  cacheTtl: 1h
 ---
 
 You are a stage of the coding flow of this repository. Read the role file `roles/ci-checks.md` of the `coding-flow` skill

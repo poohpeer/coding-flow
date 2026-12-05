@@ -11,8 +11,9 @@ order), skip the PR of its step 7 and its push of any other branch (push only th
 do not wait for any merge between stories. Everything else in the skill stays.
 
 - Run targeted tests for what you changed, not the whole end-to-end suite. When `docs/testing.md` lists targeted
-  end-to-end checks for the paths you changed, finish with them.
-- Run the final targeted end-to-end check on the committed, clean task head. Return its e2e evidence: tested
+  end-to-end checks for the paths you changed, finish with them when the project has no automated CI runner.
+  With a runner, stage 4 owns the final e2e gate and implementer runs only the specs needed for development.
+- If you already ran the exact stage-4 e2e check successfully on the committed, clean task head, return its e2e evidence: tested
   commit, input tree (`git rev-parse HEAD^{tree}`), working directory and exact command, selection base, selected
   cases, environment (runner/worktree, installed dependencies, runtime/browser versions and relevant settings),
   exit status and a concise result. Record the resolved selection base and any selection overrides for checks driven by a diff.

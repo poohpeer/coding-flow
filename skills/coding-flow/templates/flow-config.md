@@ -18,4 +18,5 @@ not in the skill.
 | PR title | `<KEY>: <what changed>` | |
 | CI on pull requests | no | `no`: the local stage 4 is the only gate before the PR. `yes`: also wait for the remote CI after the PR opens. |
 | Attribution | none | `none`: no AI co-author lines or "generated with" footers in commits and PRs. Or the line your team wants. |
+| Automated CI runner | none | Optional project command that runs all applicable routine checks on the merged tree. Exit 0 for PASS, 1 for failed checks, 2 for invalid inputs, 3 to apply the full checklist through the CI role. |
 | Pre-push checks | `docs/testing.md` | The table "Local pre-push checks" there decides what stage 4 runs. |

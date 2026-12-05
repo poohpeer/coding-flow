@@ -20,6 +20,7 @@ checks, and register the reminder hook:
 ```json
 {
   "model": "sonnet",
+  "skillListingMaxDescChars": 300,
   "env": {
     "BASH_MAX_TIMEOUT_MS": "7200000"
   },
@@ -35,6 +36,17 @@ The examples use Sonnet for the standard tier and Opus for the strong tier. Upda
 to match `docs/flow-config.md`. If a session is already running on another model, switch via `/model` before starting.
 Pass the chosen model explicitly to the Agent tool when starting each architect or reviewer, and the second tester
 on risky tasks. Set their effort from the tier and keep the remaining agents on their configured models.
+
+When a project configures an automated CI runner, launch long runs as background Bash tasks in the main session
+and use the completion event, or one blocking call where events are unavailable. Keep the full logs outside the
+model context. Use the CI subagent for the documented fallback. The bundled role files omit unrelated MCP
+families while keeping project design/browser integrations. Adjust the role's tools for your project's connectors
+and keep non-flow plugins out of the project session when they are unnecessary.
+
+The model-assisted CI fallback requests `experimental: {cacheTtl: 1h}` on Claude Code 2.1.248+ within included
+subscription usage. Compare its recorded writes with the 5m baseline on comparable jobs.
+For long sessions, checkpoint the task state and compact at stage boundaries. Try `claude --autocompact 150k` in a
+separate session to measure whether earlier compaction helps.
 
 ## Statistics
 
