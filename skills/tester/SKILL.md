@@ -123,17 +123,20 @@ For acceptance, write checklist results incrementally. Keep independent risk-rev
 them. Exercising criteria produces bulky output — test runs, server logs, HTTP responses, code you had to read to trace a path. On a unit with many requirements this accumulates, and running out of context mid-verification means re-running work you already did.
 
 **Keep context small by default:**
-- Capture the **evidence**, not the transcript. A criterion needs a command, a verdict, and the one line that proves it — not the full output of a suite run. Pipe verbose commands through `tail`/`grep` rather than reading them whole.
+- Capture complete stdout and stderr from verbose checks in a local log and preserve the command's exit status.
+  Print a status summary and relevant error lines. Read the full log only when the summary cannot explain a result.
+- In the report, give each criterion its tested SHA, verdict, verification method, one evidence line and artifact paths
+  when relevant. For a command failure, include the command and exit code. In the handoff, return totals, blockers and the report path. Include only the artifact paths needed
+  to reproduce or review a finding. Keep raw logs and temporary screenshots outside committed reports.
+- Capture screenshots that demonstrate a visual criterion or discrepancy. Batch browser actions per scenario and
+  inspect the images needed for visual proof.
 - Read the code paths a criterion actually touches, not entire files by reflex.
 - Delegate bulk exploration to a subagent (standard tier, named explicitly) when you need a conclusion rather than the contents.
 
 **Write the report incrementally.** Don't hold every requirement's verdict in context until the end — append to `test-report.md` as each requirement is decided. A half-finished report on disk beats a complete one that was lost.
 
-**Checkpoint after each requirement is recorded.** At that point the verdict is durable, so context can be safely discarded. On a long verification, tell the user:
-
-> Checkpoint: R1–R<n> verified and written to `test-report.md`. Run a context compaction (`/compact` or your agent's equivalent) to reclaim context before I continue.
-
-Compaction is something the **user** triggers — you cannot invoke it yourself. Reach safe checkpoints and say plainly when it's a good moment.
+**Checkpoint at scenario boundaries** on long runs. Once the current group has evidence in the report, suggest one
+optional user-triggered compaction if substantial verification remains. Continue unless the user asks to pause.
 
 **After a compaction, resume from `test-report.md` and the design file** — re-read which requirements already have verdicts and continue from the first one that doesn't. Do not re-verify what's already recorded, and do not carry forward a verdict you can no longer point to evidence for: if the evidence is gone from context and absent from the report, re-check it.
 
@@ -150,4 +153,4 @@ Compaction is something the **user** triggers — you cannot invoke it yourself.
 - Prefer running the real thing over reading code; say explicitly when you couldn't and had to fall back to a weaker method.
 - Separate the requirement checklist (from architect) from QA findings you noticed beyond it.
 - For acceptance, write or update `test-report.md` even on a clean PASS — it's the evidence trail, not just a failure log.
-- Record verdicts as they're decided, and tell the user when a context compaction (`/compact` or your agent's equivalent) is safe.
+- Record verdicts as they're decided and suggest compaction at a useful scenario boundary.

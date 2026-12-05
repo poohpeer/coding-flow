@@ -187,6 +187,23 @@ Rules for the hand-offs:
 - **Statistics:** after each stage returns, record the pass (see "Statistics").
 - **Doubt:** if any stage meets an unclear requirement or a choice that is the user's, ask the user instead of guessing.
 
+## Context checkpoints
+
+**After design approval** and **after review**, on a long run, write a short checkpoint in the session scratchpad's `progress.md`,
+outside the tested checkout. Record the task key, branch, current head SHA, decisions and open questions, completed stages and evidence paths, and the
+next action. If CI is already running, include its task ID, tested SHA and known log path. Update the checkpoint at
+most once per boundary unless the task state changes. Copy durable results into the task report at its usual commit.
+
+Use those boundaries for user-triggered compaction when the conversation contains bulky output and substantial work
+remains. Suggest it once at a suitable boundary. Continue unless the user asks to pause. On resume, read the checkpoint,
+revalidate the branch and HEAD, and restore the next action. For a pending CI task, wait for its completion event
+without relaunching. For a finished task, read its exit status and verify the tested SHA. If its state is unknown,
+check the saved logs for a final result before deciding to rerun. Reuse completed evidence under the stage rules.
+
+For Claude Code, compare the usual launch with `claude --autocompact 150k` on comparable completed tasks at the same
+flow level. Count cache reads, cache writes, output tokens, compaction requests and repeated checks per completed task.
+Keep the normal project threshold while evaluating the experiment.
+
 ## Feature docs (all levels)
 
 `docs/INDEX.md` and the docs it lists are the knowledge base: what each feature does, where its code is, and its task

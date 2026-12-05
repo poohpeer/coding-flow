@@ -41,4 +41,6 @@ runtime. If the runner cannot wait that long, report the check as unverified. St
 Return: the verdict per criterion, extra QA findings, mockup differences, what was not covered. Write the report file the
 skill asks for and commit it (`docs/tasks/<NNNN-slug>/test-report.md`) to the branch. Push it, but open no PR: the flow
 opens it after your PASS. A pushed report with a FAIL verdict is not a PASS: the verdict inside the report decides.
+Keep handoffs short. Put each criterion’s evidence in the report and return its path, totals and blockers.
+
 Follow the attribution rule of `docs/flow-config.md` in the commit. Report in the language from the brief.
