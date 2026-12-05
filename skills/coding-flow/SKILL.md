@@ -8,7 +8,8 @@ description: "The flow for every implementation in a project, in three levels (l
 Run this flow for every implementation, always in the same order, at the level the task needs. It works in any coding
 agent that can read skills (Claude Code, Codex, Cursor, Gemini CLI, and others): where the text needs something an agent
 may not have, section "Agent capabilities" says what to use instead. Run the main session on the configured standard
-tier. For Claude Code, set the project model as described in the [adapter](adapters/claude-code/README.md).
+tier. Read the matching adapter for runtime-specific model routing, handoffs, and statistics:
+[Claude Code](adapters/claude-code/README.md) or [Codex](adapters/codex/README.md).
 
 `$ARGUMENTS` (or the user's request) is what to implement, or a task key such as `PROJ-123`. It may begin with a level
 word and a colon (`light: ...`, `standard: ...`, `full: ...`); that level is the user's choice (see "Level").
@@ -202,7 +203,7 @@ check the saved logs for a final result before deciding to rerun. Reuse complete
 
 For Claude Code, compare the usual launch with `claude --autocompact 150k` on comparable completed tasks at the same
 flow level. Count cache reads, cache writes, output tokens, compaction requests and repeated checks per completed task.
-Keep the normal project threshold while evaluating the experiment.
+For Codex use the launch command in its adapter. Keep the normal project threshold while evaluating the experiment.
 
 ## Feature docs (all levels)
 

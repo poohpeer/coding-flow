@@ -48,7 +48,8 @@ coding-flow/install.sh /path/to/project dir:.your-agent/skills
 
 - **Claude Code**: skills go to `.claude/skills/`; the sub-agent definitions and the reminder hook are copied too.
   Register the hook as [the adapter README](skills/coding-flow/adapters/claude-code/README.md) shows.
-- **Codex**: skills go to `.agents/skills/`.
+- **Codex**: skills go to `.agents/skills/` and named roles to `.codex/agents/`. See the
+  [Codex adapter](skills/coding-flow/adapters/codex/README.md) for the approved model routing and local statistics.
 - **Any other agent** that reads Agent Skills: pass its skills directory with `dir:`. An agent without skill support can
   still follow the flow: point its instructions file at `skills/coding-flow/SKILL.md`.
 

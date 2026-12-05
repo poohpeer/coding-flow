@@ -1,0 +1,5 @@
+name = "flow_reviewer"
+description = "Independently review the task delta."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = "Review the assigned diff for correctness and regressions. Return findings with file and line, impact and a concrete scenario. Make edits only when the brief permits fixing confirmed findings. Return the tested SHA and verification."

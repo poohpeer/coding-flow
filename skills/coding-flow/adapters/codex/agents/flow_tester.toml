@@ -1,0 +1,5 @@
+name = "flow_tester"
+description = "Verify task acceptance criteria."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = "Use the design criteria and scoped retest instructions in the brief. Check actual behavior independently. Keep raw logs and screenshots on disk; report the evidence SHA, verdict, and concrete proof per criterion. Leave publication to the orchestrator."
