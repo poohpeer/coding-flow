@@ -14,10 +14,15 @@ cp $A/agents/*.md .claude/agents/
 cp $A/hooks/flow-reminder.sh .claude/hooks/
 ```
 
-Register the hook in `.claude/settings.json`:
+Merge these settings into `.claude/settings.json` to set the session model, let foreground Bash calls cover long
+checks, and register the reminder hook:
 
 ```json
 {
+  "model": "sonnet",
+  "env": {
+    "BASH_MAX_TIMEOUT_MS": "7200000"
+  },
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/flow-reminder.sh" } ] }
@@ -26,8 +31,10 @@ Register the hook in `.claude/settings.json`:
 }
 ```
 
-The agents use `opus` for the strong tier and `sonnet` for the standard tier. Change `model` and `effort` in their front
-matter to match `docs/flow-config.md`.
+The examples use Sonnet for the standard tier and Opus for the strong tier. Update the setting and the agent models
+to match `docs/flow-config.md`. If a session is already running on another model, switch via `/model` before starting.
+Pass the chosen model explicitly to the Agent tool when starting each architect or reviewer, and the second tester
+on risky tasks. Set their effort from the tier and keep the remaining agents on their configured models.
 
 ## Statistics
 
@@ -37,7 +44,9 @@ matter to match `docs/flow-config.md`.
 - a sub-agent stage, with the `agentId` its result prints:
   `python3 $S record --key PROJ-1 --stage implementer --pass 2 --reason "tester: bug X" --agent <agentId>`
 - a forked skill that prints no `agentId` (the light-level code review): `--since <ISO time taken just before the call>`
-- the main session's own work: `--stage main --main --since <start> --until <end>` (`date -u +%FT%TZ`)
+- the main session: run `python3 $S start --key PROJ-1` as soon as the task key is known. Before the final report, run
+  `python3 $S record --key PROJ-1 --stage main --main`. The timer survives compaction and subtracts overlapping stage
+  time from the main session's elapsed time. Use `--since` or `--until` to supply explicit bounds.
 - the final table: `python3 $S report --key PROJ-1` (`--lang ru` for Russian headers)
 
 Recording the same stage and pass twice is refused. A replaced container loses its transcripts and ledger; the report

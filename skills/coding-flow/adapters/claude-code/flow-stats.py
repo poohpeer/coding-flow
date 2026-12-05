@@ -9,7 +9,8 @@ container loses them; the report then warns that passes are missing.
 
   record --key PROJ-1 --stage implementer [--pass 2 --reason "tester: bug X"] --agent ID
   record --key PROJ-1 --stage code-review --since ISO [--until ISO]     (every new sub-agent in the window)
-  record --key PROJ-1 --stage main --main --since ISO --until ISO       (the main session's own work)
+  start  --key PROJ-1                                                   (save the flow's start)
+  record --key PROJ-1 --stage main --main [--since ISO] [--until ISO]  (main session time excluding stages)
   report --key PROJ-1 [--lang ru]
 """
 import argparse, glob, json, os, sys
@@ -120,8 +121,39 @@ def agent_id(path):
     return os.path.basename(path)[len("agent-"):-len(".jsonl")]
 
 
+def start_file(key):
+    return os.path.join(LEDGER_DIR, f"{key}.start")
+
+
+def cmd_start(a):
+    os.makedirs(LEDGER_DIR, exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat()
+    with open(start_file(a.key), "w", encoding="utf-8") as f:
+        f.write(now + "\n")
+    print(f"flow start saved: {now}")
+
+
+def subtract_seconds(span, others):
+    """Seconds of span (start, end) not covered by any of the other spans: the main session's time without the stages."""
+    s0, e0 = span
+    cut = sorted((max(s, s0), min(e, e0)) for s, e in others if s < e0 and e > s0)
+    covered, cur = 0.0, None
+    for s, e in cut:
+        if cur and s <= cur[1]:
+            cur = (cur[0], max(cur[1], e))
+        else:
+            if cur:
+                covered += (cur[1] - cur[0]).total_seconds()
+            cur = (s, e)
+    if cur:
+        covered += (cur[1] - cur[0]).total_seconds()
+    return round((e0 - s0).total_seconds() - covered)
+
+
 def cmd_record(a):
     path, rows_done = ledger(a.key)
+    if a.main and not a.since and os.path.exists(start_file(a.key)):
+        a.since = open(start_file(a.key), encoding="utf-8").read().strip()
     if any(r["stage"] == a.stage and r["pass"] == a.pass_no for r in rows_done):
         sys.exit(f"{a.stage} pass {a.pass_no} is already in the ledger; use the next pass number")
     sid, main, subdir = session_files()
@@ -152,6 +184,10 @@ def cmd_record(a):
             sys.exit(f"agent {a.agent} has no rows after its last recorded pass (ended {ended[a.agent]})")
         sys.exit("no transcript found for this pass")
     row = {"stage": a.stage, "pass": a.pass_no, "reason": a.reason, "session": sid, "agents": agents, **summarize(groups)}
+    if a.main and row["start"]:  # the main session waits while a stage runs: that time belongs to the stage
+        others = [(ts(r["start"]), ts(r["end"])) for r in rows_done if r.get("start") and r.get("session") == sid
+                  and r.get("agents") != ["main"]]
+        row["seconds"] = subtract_seconds((ts(row["start"]), ts(row["end"])), others)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"recorded {a.stage} pass {a.pass_no}: agents {', '.join(agents)}; {row['seconds']} s, "
@@ -242,13 +278,17 @@ def main():
     p = sub.add_parser("report")
     p.add_argument("--key", required=True)
     p.add_argument("--lang", choices=sorted(TEXT), default="en")
+    st = sub.add_parser("start")
+    st.add_argument("--key", required=True)
     a = ap.parse_args()
     if a.cmd == "record":
-        if a.main and (a.agent or not (a.since and a.until)):
-            ap.error("--main needs --since and --until and no --agent")
+        if a.main and a.agent:
+            ap.error("--main takes no --agent")
+        if a.main and not a.since and not os.path.exists(start_file(a.key)):
+            ap.error(f"--main needs --since, or a start saved with: start --key {a.key}")
         if not (a.main or a.agent or a.since):
             ap.error("record needs --agent, --since or --main")
-    {"record": cmd_record, "report": cmd_report}[a.cmd](a)
+    {"record": cmd_record, "report": cmd_report, "start": cmd_start}[a.cmd](a)
 
 
 if __name__ == "__main__":

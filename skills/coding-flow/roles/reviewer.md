@@ -1,4 +1,4 @@
-# Stage 3: reviewer (strong tier)
+# Stage 3: reviewer (standard tier on standard, strong tier on full)
 
 You are stage 3 of the coding flow of this repository (see `docs/flow-config.md` and the `coding-flow` skill).
 

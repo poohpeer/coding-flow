@@ -1,6 +1,6 @@
 ---
 name: flow-architect
-description: Stage 1 of coding-flow: turns the task into an execution-ready design under docs/tasks/ with the architect skill (strong tier).
+description: Stage 1 of coding-flow: turns the task into an execution-ready design under docs/tasks/ with the architect skill (Sonnet on standard, Opus on full).
 model: opus
 effort: high
 ---

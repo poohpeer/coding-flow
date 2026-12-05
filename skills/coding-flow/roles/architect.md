@@ -1,4 +1,4 @@
-# Stage 1: architect (strong tier)
+# Stage 1: architect (standard tier on standard, strong tier on full)
 
 You are stage 1 of the coding flow of this repository (see `docs/flow-config.md` and the `coding-flow` skill).
 
@@ -11,7 +11,7 @@ and skip the PR of its Handoff and its push of `design/NNNN-slug` (push the task
 The brief gives the task key, what to build, and the mockup link when the work has UI. Read the mockup when there is one
 and make the design match it; list every place where the mockup and the existing API or code disagree.
 
-You cannot talk to the user. When the design dialogue needs an answer, stop and return the open questions, each with the
+You cannot talk to the user. When the design dialogue needs an answer, return all open questions together, each with the
 options you see and your recommendation. You will be continued with the answers.
 
 Return: the design path under `docs/tasks/`, the branch and its head commit, the mockup/API disagreements, and open

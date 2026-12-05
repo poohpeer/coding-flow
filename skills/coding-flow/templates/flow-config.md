@@ -12,8 +12,8 @@ not in the skill.
 | Task key pattern | `T-<n>` | How a task key looks, for example `PROJ-123`. With `none`: `T-<n>` from `docs/tasks/BACKLOG.md`. |
 | Statuses | In Progress / In Review / Done | The tracker's names for these three states. |
 | Design tool | none | `penpot`, `figma`, another tool the agent can reach, or `none` (screens are described in the design file). |
-| Strong tier | the most capable model the agent offers | Architect, reviewer, the second tester of risky tasks. Example: a top reasoning model at high effort. |
-| Standard tier | a fast, cheaper capable model | Implementer, CI checks, tester. Example: a mid-size coding model at medium effort. |
+| Strong tier | the most capable model the agent offers | Architect and reviewer on full, second tester on risky tasks. Example: a top reasoning model at high effort. |
+| Standard tier | a fast, cheaper capable model | Main session, architect and reviewer on standard, implementer, CI checks, first tester. Example: a mid-size coding model at medium effort. |
 | Task branch | `<KEY>-<slug>` | Always named after the task key. |
 | PR title | `<KEY>: <what changed>` | |
 | CI on pull requests | no | `no`: the local stage 4 is the only gate before the PR. `yes`: also wait for the remote CI after the PR opens. |

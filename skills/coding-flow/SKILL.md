@@ -7,7 +7,8 @@ description: "The flow for every implementation in a project, in three levels (l
 
 Run this flow for every implementation, always in the same order, at the level the task needs. It works in any coding
 agent that can read skills (Claude Code, Codex, Cursor, Gemini CLI, and others): where the text needs something an agent
-may not have, section "Agent capabilities" says what to use instead.
+may not have, section "Agent capabilities" says what to use instead. Run the main session on the configured standard
+tier. For Claude Code, set the project model as described in the [adapter](adapters/claude-code/README.md).
 
 `$ARGUMENTS` (or the user's request) is what to implement, or a task key such as `PROJ-123`. It may begin with a level
 word and a colon (`light: ...`, `standard: ...`, `full: ...`); that level is the user's choice (see "Level").
@@ -129,16 +130,16 @@ out its own branch name, create the task branch from that head and use it for ev
 
 | # | Role file | Tier | Does |
 |---|---|---|---|
-| 1 | [roles/architect.md](roles/architect.md) | strong | Runs `architect`; writes the design under `docs/tasks/`. |
+| 1 | [roles/architect.md](roles/architect.md) | standard on standard, strong on full | Runs `architect`; writes the design under `docs/tasks/`. |
 | 2 | [roles/implementer.md](roles/implementer.md) | standard | Runs `implementer` from the design; commits on the task branch. |
-| 3 | [roles/reviewer.md](roles/reviewer.md) | strong | Code review of the local diff; fixes confirmed findings. |
+| 3 | [roles/reviewer.md](roles/reviewer.md) | standard on standard, strong on full | Code review of the local diff; fixes confirmed findings. |
 | 4 | [roles/ci-checks.md](roles/ci-checks.md) | standard | Merges the fresh main branch into the task branch, runs the checks of `docs/testing.md` locally, waits for them. |
 | 5 | [roles/tester.md](roles/tester.md) | standard (+ strong for risky tasks) | Runs `tester`; checks the real behavior, not only unit tests. |
 
 Rules for the hand-offs:
 
 - **The architect asks questions.** Its dialogue needs the user, and a sub-agent cannot talk to the user. It returns its
-  open questions; ask them, then continue the same agent with the answers. Repeat until the design is approved.
+  open questions together. Ask them in one round and continue the same agent with the answers. Repeat until approval.
 - **Give every stage a complete brief:** the role file, the task key, the design file path, the task branch, the mockup
   link when there is UI, the feature docs that apply (from `docs/INDEX.md`, see "Feature docs") and the reply language.
   Tell every stage to push the task branch after each commit and never to open a PR.
@@ -161,6 +162,10 @@ Rules for the hand-offs:
   negative cases (403/401, bad parameters, empty data), the screen in the browser (data, empty and error states, narrow
   width, console errors) with realistic data, and numbers checked by hand against the source. A FAIL goes back to stage 2
   or 3 for a fix, then stage 4 and the tester run again.
+- **Small tester fixes:** the tester can fix an obvious defect within the bounds in [its role](roles/tester.md), run
+  the regression test, recheck the affected criteria and push. The main session runs one review of those commits.
+  A confirmed finding goes back to stage 2. Otherwise, run stage 4 on the pushed head and keep the tester verdict
+  when stage 4 passes.
 - **Risky tasks get a second tester.** A task is risky when it touches permissions or roles, a migration or the data
   model, money, or deletes data. After the first tester (standard tier) run the same brief once more on the strong tier
   and merge both reports: different models find different defects.
@@ -194,7 +199,7 @@ the current behavior.
 Every run of a stage is one "pass". Record each pass right after it returns:
 
 - **With an adapter** ([adapters/](adapters/)`<agent>/`): its statistics script reads the agent's own transcripts and reports real
-  numbers (time, requests, tokens, tool calls, model). Use it as its README says.
+  numbers (time, requests, tokens, tool calls, model). Follow its README for recording stages and the main session.
 - **Without one:** append a row to the ledger table in `docs/tasks/<id>/progress.md` (or the task's comment when there is
   no design directory): stage, pass number, reason, start and end time (`date -u +%FT%TZ`), the model that ran. Do not
   estimate tokens or cost; leave out what the agent does not report.
@@ -203,7 +208,8 @@ Stage names: `main`, `architect`, `implementer`, `reviewer`, `code-review`, `ci-
 A new pass starts when: the tester found a bug and the implementer fixes it (implementer pass 2, then reviewer, CI checks
 and tester run again, each as its next pass); the reviewer hands a finding to the architect or implementer; red checks or
 a merge conflict send the branch back to stage 2; a sub-agent is continued with new input (for example the architect's
-answers). A reviewer fixing a finding itself is not a new pass. The reason of the first pass is "first pass".
+answers). A reviewer or tester fixing a finding during a pass keeps the same pass number. The reason of the first pass
+is "first pass".
 
 ## 3. Finish
 

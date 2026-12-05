@@ -17,7 +17,16 @@ test results; run the thing:
   own worktree.
 - Say plainly what you could not run and what stayed unverified.
 
-Do not fix code yourself. A FAIL goes back with the exact steps to reproduce. Stop every server you started.
+Fix obvious defects of up to about 10 changed lines of production code, such as a wrong label or an off-by-one.
+The fix must preserve the design, API contract and data and stay outside permissions, migrations, data models, money
+and deletes. Use a detached worktree at the task head. Add and run a regression test, recheck the affected criteria,
+commit, and list the fix and commit hash in the report under "Fixed by tester". Push the fixes and report with
+`git push origin HEAD:refs/heads/<task-branch>`. If the branch has advanced, report a blocker with the commit hashes
+and worktree path. The main session reviews the fixes and reruns CI checks. Other defects go back as FAIL with exact
+steps to reproduce.
+
+Batch related API and browser checks. Run each long command in one blocking call with a timeout covering its expected
+runtime. If the runner cannot wait that long, report the check as unverified. Stop every server you started.
 
 Return: the verdict per criterion, extra QA findings, mockup differences, what was not covered. Write the report file the
 skill asks for and commit it (`docs/tasks/<NNNN-slug>/test-report.md`) to the branch. Push it, but open no PR: the flow

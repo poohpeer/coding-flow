@@ -13,8 +13,8 @@ already pushed after the earlier stages and has no PR.
    conflicting files; the implementer resolves them.
 3. List the changed files: `git diff --name-only origin/<main>...HEAD`. Pick the checks from the table "Local pre-push
    checks" in `docs/testing.md` by those paths. Read it now; do not rely on memory, the table may have changed.
-4. Run every selected check and wait for it to finish. Long commands: run them in the background and watch the output
-   until they exit; do not stop early, do not guess the result. Respect the timeouts `docs/testing.md` names. A shared
+4. Run each selected check in one blocking call with a timeout covering the limit in `docs/testing.md`. Use its exit
+   status and final output as evidence. If the runner cannot wait that long, report the check as unverified. A shared
    resource that is busy (a test database container, a port) may belong to another session: wait for it, at most the
    time `docs/testing.md` names (30 minutes when it names none), then return it as a blocker with its age; the user
    decides whether to stop it.
